@@ -25,7 +25,7 @@
 
 ## Run it
 
-Needs Python 3.10 or newer and about 5 GB of free disk space.
+Needs Python 3.11 or newer (tested with 3.11 and 3.14) and about 5 GB of free disk space.
 
 ```
 pip install -r requirements.txt
