@@ -23,12 +23,22 @@
 | Step tracking | Saves the current step, "Continue cooking" reopens it | `kitchen.py` |
 | Structured data | Ingredients split into quantity, unit and name, recipes published as schema.org JSON-LD | `recipe.py` |
 
+## Run it
+
+Needs Python 3.10 or newer and about 5 GB of free disk space.
+
 ```
 pip install -r requirements.txt
-python download_data.py   # about 830 MB
-python train.py           # builds model/ (about 2.1 GB, about 45 minutes; stop app.py first, then answer YES)
+python get_model.py       # downloads the trained model into model/ (about 2 GB, once)
 python app.py             # open http://127.0.0.1:5000
 python test_chef.py       # optional checks
+```
+
+To build the model yourself instead of downloading it:
+
+```
+python download_data.py   # about 830 MB
+python train.py           # builds model/ (about 2.1 GB, about 45 minutes; stop app.py first, then answer YES)
 ```
 
 ## The chatbot

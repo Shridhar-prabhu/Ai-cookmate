@@ -10,7 +10,7 @@ from flask import Flask, abort, jsonify, render_template, request
 
 import assistant
 import gemini
-from chef import DIET_FILTERS, Chef, diet_of
+from chef import DIET_FILTERS, MODEL, Chef, diet_of
 from kitchen import Kitchen
 from planner import DIETS, MEALS, Planner
 from recipe import EQUIPMENT, cooking_minutes, serve, structure, to_schema_org
@@ -19,6 +19,8 @@ from steps import guide, prepare
 
 app = Flask(__name__)
 app.config.update(TRUSTED_HOSTS=["localhost", "127.0.0.1"], MAX_CONTENT_LENGTH=100_000)
+if not (MODEL / "food_vectors.npy").exists():
+    raise SystemExit("The model/ folder is missing. First run: python get_model.py")
 chef = Chef()
 kitchen = Kitchen()
 planner = Planner(chef)
