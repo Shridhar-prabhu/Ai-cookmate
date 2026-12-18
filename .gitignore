@@ -1,5 +1,4 @@
 .env
-kitchen.db
 data/
 model/
 __pycache__/
