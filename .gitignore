@@ -3,3 +3,5 @@ data/
 model/
 __pycache__/
 cookmate-model.zip
+dish_names.txt
+indian_recipes.txt

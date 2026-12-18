@@ -32,6 +32,7 @@ pip install -r requirements.txt
 python get_model.py       # downloads the trained model into model/ (about 2 GB, once)
 python app.py             # open http://127.0.0.1:5000
 python test_chef.py       # optional checks
+python export_recipes.py  # optional: every dish name and the Indian recipes as text files
 ```
 
 To build the model yourself instead of downloading it:
