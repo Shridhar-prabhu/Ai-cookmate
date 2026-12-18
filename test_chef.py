@@ -268,5 +268,16 @@ for question, part in [("how do I know when chicken is done", "74°C"), ("can i 
 assert chat("what can I cook with paneer and spinach")["dishes"] and "Masala Dosa" in chat("how to make masala dosa")["dishes"][0]
 assert chat("what is the next step?", 0, 2)["reply"].startswith("Step 4 of 15") and "karela" in chat("what do I need to buy", 0)["shopping"]
 assert "last step" in chat("what is the next step?", 0, 99)["reply"]
+# Ingredients come word for word from the recipe, never from the model.
+assistant._say = lambda *_: "Use cherries."
+for question in ["what are the ingredients for masala dosa", "ingredients of masala dosa", "what do I need to make masala dosa"]:
+    said = chat(question)
+    assert said["reply"].startswith("Ingredients for ") and "cherries" not in said["reply"] and "Masala Dosa" in said["dishes"][0], (question, said)
+said = chat("how to make masala dosa")["reply"]
+assert said.startswith("You need:\n- ") and said.endswith("Use cherries."), said
+karela = site.chef.get(0)
+assert chat("what ingredients do I need", 0)["reply"] == f"Ingredients for {karela['title']}:\n- " + "\n- ".join(karela["ingredients"])
+assert chat("what ingredients do I need")["reply"].startswith("Tell me the dish")
+assistant._say = lambda *_: None
 folder.cleanup()
 print("all checks passed")

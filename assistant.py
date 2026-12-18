@@ -31,8 +31,10 @@ MEANS_REPLACE = re.compile(r"\b(instead of|instead|substitut\w*|replac\w*|swap|a
                            r"out of|without|have no|no)\b", re.I)
 SUGGEST = re.compile(r"\b(what (?:can|should|could|shall|do) (?:i|we) (?:cook|make|eat|prepare)|suggest|recommend|ideas?|what to (?:cook|make|eat)|"
                      r"something (?:to|for|with|quick|easy|sweet|spicy|healthy|light|nice))\b", re.I)
-HOW_TO = re.compile(r"\b(?:how (?:do|can|to|should) (?:i |we |you )?(?:make|cook|prepare|bake)|recipe (?:for|of)|steps (?:for|to make)|teach me(?: to make| to cook)?)\s+"
+HOW_TO = re.compile(r"\b(?:how (?:do|can|to|should) (?:i |we |you )?(?:make|cook|prepare|bake)|recipe (?:for|of)|steps (?:for|to make)|teach me(?: to make| to cook)?|"
+                    r"ingredients? (?:for|of|in|to make)|what (?:do|will|would|should) (?:i|we) need (?:for|to make|to cook))\s+"
                     r"(?:an? |the |some |my )?([a-z' -]{3,60})", re.I)
+INGREDIENTS = re.compile(r"\bingredients?\b|\bwhat (?:do|will|would|should) (?:i|we) need\b(?! to (?:buy|get))", re.I)
 EXPLAIN = re.compile(r"\b(explain|understand|simpl\w*|clear\w*|confus\w*|mean)\b.*\b(step|this|it)\b|\bwhat (?:do|should) i do (?:now|here)\b", re.I)
 ABOUT_OPEN = re.compile(r"\b(this|it|these|next|steps?|here|now|recipe|dish|buy|missing|serves?|people)\b", re.I)
 
@@ -136,7 +138,7 @@ def _say(question, history, notes):
 def ask(message, history, kitchen, chef, recipe=None, step=0):
     names, lacking = kitchen["pantry"], [e["name"] for e in kitchen["equipment"] if not e["have"]]
     pantry = chef.understand(names)
-    facts, notes, dishes, shopping = facts_for(message), [], [], []
+    facts, notes, dishes, shopping, needs = facts_for(message), [], [], [], None
 
     how_to = HOW_TO.search(message)
     if how_to and re.match(r"(this|it|these)\b", how_to[1], re.I):
@@ -151,6 +153,7 @@ def ask(message, history, kitchen, chef, recipe=None, step=0):
         found = chef.search(how_to[1], pantry, lacking, limit=1)["recipes"]
         if found:
             dishes, facts = [found[0]["title"]], []
+            needs = [i["text"] for i in found[0]["ingredients"]]
             notes.append(f"RECIPE from the collection: {dishes[0]}. Ingredients: " + "; ".join(i["text"] for i in found[0]["ingredients"])[:900]
                          + ". Steps: " + " ".join(" ".join(plain(s)) for s in found[0]["steps"])[:1800]
                          + "\nSum up in 3 to 5 short sentences how it is made. A button below your answer opens every step.")
@@ -171,6 +174,11 @@ def ask(message, history, kitchen, chef, recipe=None, step=0):
             "I found no dish for that yet. Add more ingredients on the My pantry page, and ask me again."
     elif shopping:
         reply = "You still need: " + "; ".join(shopping) + "."
+    elif INGREDIENTS.search(message) and not facts:
+        if needs is None and recipe:
+            needs = recipe["ingredients"]
+        reply = ("Ingredients for " + (dishes[0] if dishes else recipe["title"]) + ":\n- " + "\n- ".join(needs)) if needs else \
+            "Tell me the dish, for example: ingredients for paneer butter masala."
     elif recipe and not dishes and re.search(r"\b(next step|what(?:'s| is) next|what (?:do|should) i do next)\b", message, re.I):
         reply = f"Step {now + 2} of {len(recipe['steps'])}: {_explained(recipe['steps'][now + 1])}" if now + 1 < len(recipe["steps"]) else "That was the last step. Enjoy your meal!"
     elif recipe and not facts and EXPLAIN.search(message):
@@ -185,4 +193,6 @@ def ask(message, history, kitchen, chef, recipe=None, step=0):
             reply = f"You are at step {now + 1} of {len(recipe['steps'])}: {_explained(recipe['steps'][now])}"
         else:
             reply = "I do not know that one. Ask me what to use instead of an ingredient, how long something cooks, how to store it, or how to make a dish."
+    if needs and not reply.startswith("Ingredients for"):  # "how do I make": the exact list first, then how it is made
+        reply = "You need:\n- " + "\n- ".join(needs) + "\n\n" + reply
     return {"reply": reply, "dishes": dishes, "shopping": [parse(line)[2] for line in shopping][:15]}
