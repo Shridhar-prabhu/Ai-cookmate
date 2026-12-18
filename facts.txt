@@ -1,0 +1,110 @@
+# What the chatbot knows for certain. One fact per line: "words people use | the fact". Add lines freely, no training needed.
+# "!" marks facts about safety. They are always shown word for word.
+replace cream | Instead of cream: the same amount of full-fat milk with 1 tablespoon of butter per 1/4 cup, thick yogurt stirred in off the heat, coconut milk, or a paste of soaked cashews. Milk and butter cannot be whipped.
+replace egg baking cake eggless | Instead of 1 egg in baking: 1/4 cup plain yogurt, 1/4 cup mashed banana, 1/4 cup applesauce, or 1 tablespoon ground flaxseed mixed with 3 tablespoons water and left for 10 minutes.
+replace egg coating binding cutlet crumbs | Instead of egg to make crumbs stick: dip in a thin paste of 2 tablespoons flour or cornflour and 4 tablespoons water.
+replace butter | Instead of 1 cup butter: 3/4 cup oil in cakes and muffins, or the same amount of ghee or margarine. Oil does not work where butter is beaten with sugar for cookies.
+replace milk dairy | Instead of milk: the same amount of soy, oat or almond milk, or half evaporated milk and half water.
+replace buttermilk | Instead of 1 cup buttermilk: 1 cup milk with 1 tablespoon lemon juice or vinegar, left for 5 minutes, or 3/4 cup plain yogurt thinned with 1/4 cup water.
+replace yogurt curd | Instead of yogurt: the same amount of sour cream or buttermilk, or coconut milk with 1 teaspoon lemon juice per cup. In a marinade, lemon juice and a little oil also work.
+replace paneer | Instead of paneer: firm tofu, halloumi, boiled chickpeas or potato cubes. Tofu breaks more easily, so fry it first and add it at the end.
+replace onion | Without onion: use a pinch of asafoetida (hing) in hot oil for the flavour, and grated cabbage, pumpkin or tomato to make the gravy thick.
+replace garlic | Instead of 1 clove garlic: 1/8 teaspoon garlic powder, or a small pinch of asafoetida (hing) in hot oil.
+replace ginger | Instead of 1 tablespoon fresh ginger: 1/4 teaspoon dry ginger powder.
+replace tomato | Instead of tomato: 1 tablespoon tomato paste for each tomato, yogurt, or 1 teaspoon tamarind paste for the sour taste. Red pepper gives the colour.
+replace lemon lime juice | Instead of 1 tablespoon lemon juice: 1 tablespoon lime juice, 1/2 tablespoon vinegar, or 1/2 teaspoon dry mango powder (amchur).
+replace baking powder | Instead of 1 teaspoon baking powder: 1/4 teaspoon baking soda and 1/2 teaspoon lemon juice, vinegar or cream of tartar.
+replace baking soda | Instead of 1/2 teaspoon baking soda: about 1 1/2 to 2 teaspoons baking powder, and leave out a little of the salt.
+replace cornflour cornstarch | Instead of 1 tablespoon cornflour: 2 tablespoons plain flour, or 1 tablespoon arrowroot or potato starch.
+replace flour maida gluten | Instead of plain flour: whole wheat flour for up to half of it, with a little more liquid. For no gluten use a gluten-free flour mix, not only rice flour, because cakes would crumble.
+replace sugar honey jaggery | Instead of 1 cup sugar: 3/4 cup honey with 1/4 cup less liquid, or 1 cup grated jaggery. Both make the food browner.
+replace soy sauce | Instead of soy sauce: tamari, or Worcestershire sauce with a little water and salt. Worcestershire sauce often contains fish.
+replace vinegar | Instead of 1 tablespoon vinegar: 1 tablespoon lemon or lime juice.
+replace wine alcohol | Instead of wine: the same amount of stock with 1 teaspoon vinegar or lemon juice, or grape juice in sweet dishes.
+replace coconut milk | Instead of coconut milk: cream, or thick yogurt thinned with water, or blend 1 cup grated coconut with 1 cup warm water and strain it.
+replace garam masala | Instead of 1 teaspoon garam masala: 1/2 teaspoon cumin, 1/4 teaspoon coriander powder, and a pinch each of black pepper, cinnamon and cloves.
+replace coriander cilantro leaves | Instead of fresh coriander: parsley with a little lemon juice, or mint in chutney.
+replace curry leaves | There is no real match for curry leaves. A bay leaf with a little lemon zest comes near, or leave them out.
+replace tamarind | Instead of 1 tablespoon tamarind paste: 1 tablespoon lemon juice with 1 teaspoon brown sugar, or 1 teaspoon dry mango powder.
+replace ghee | Instead of ghee: the same amount of butter, or a neutral oil. Butter burns sooner, so use lower heat.
+replace oil less fat | To use less oil: use a non-stick pan and add spoonfuls of water when food sticks. In cakes, swap up to half the oil for yogurt or applesauce.
+replace cheese mozzarella cheddar | Instead of mozzarella on pizza: any mild cheese that melts, such as cheddar mixed with a little processed cheese. Paneer does not melt.
+replace breadcrumbs crumbs | Instead of breadcrumbs: crushed cornflakes or crackers, ground oats, or semolina for a crisp coat.
+replace stock broth | Instead of stock: water with a stock cube, or water in which vegetables were boiled, with a little more salt and herbs.
+replace chilli powder spicy | For less heat with the same red colour use Kashmiri chilli powder or paprika. Cayenne is hotter, so use half.
+replace vanilla extract essence | Instead of 1 teaspoon vanilla extract: the seeds of half a vanilla pod, or a pinch of cardamom for another nice taste.
+replace cardamom cinnamon | Cinnamon or nutmeg can stand in for cardamom in sweets, at half the amount.
+replace yeast bread | Without yeast, make a soda bread or flatbread: for 4 cups of flour use 1 teaspoon baking soda with about 1 1/2 cups buttermilk or thinned yogurt. The taste is different, and it needs no rising.
+salty salt much fix | Too salty: add more of the unsalted ingredients, such as tomato, cooked potato, cooked dal, cream or yogurt, or thin it with water and cook on. A little lemon or sugar hides some salt. A raw potato alone helps very little.
+spicy hot chilli much fix | Too spicy: stir in yogurt, cream, coconut milk or ground cashews, add a little sugar or lemon, or make more of the dish without chilli. Drink milk, not water.
+sour much fix | Too sour: add a pinch of sugar or jaggery, or a little cream. A very small pinch of baking soda also removes sourness.
+sweet much fix | Too sweet: add a little lemon juice or vinegar, a pinch of salt, or more of the unsweetened ingredients.
+bitter fix karela gourd | Bitter: a little salt, sugar or lemon helps. Salt bitter gourd for 20 to 30 minutes, then squeeze and rinse it. Burnt garlic or spices stay bitter, so start those again.
+thin watery gravy curry sauce thicken thick thicker | Too thin: cook it without a lid until enough water is gone, or stir 1 tablespoon cornflour into 2 tablespoons cold water, add it and boil for a minute. Mashed potato or ground cashews also work.
+thick gravy curry sauce thinner loosen | Too thick: stir in hot water or stock, a little at a time, and taste for salt again.
+burnt burned bottom pot smell save | Burnt at the bottom: do not scrape or stir. Pour the good part into a clean pot at once, and taste it. If it tastes burnt all through, it cannot be saved.
+sticky mushy soft overcooked rice fix | Mushy rice: spread it on a tray for 10 minutes so that steam escapes, or use it for khichdi, curd rice or rice pudding. Next time rinse the rice until the water is clear and use less water.
+hard undercooked rice fix | Hard rice: sprinkle over 2 to 4 tablespoons hot water, cover tightly and leave on the lowest heat for 5 to 10 minutes.
+cook rice water ratio basmati long | For white basmati rice: rinse it, use 1 1/2 cups water for 1 cup rice, boil, then cover and cook on the lowest heat for 12 to 15 minutes, and leave it covered for 5 to 10 minutes. Brown rice needs about 2 cups water and 35 to 45 minutes.
+boil boiled egg long minutes soft hard | Boiled eggs, put into boiling water: 6 to 7 minutes for a soft yolk, 10 to 12 minutes for a firm one. Cool them in cold water so that they peel easily.
+cook boil pasta spaghetti long water salt | Pasta: 1 litre of water and about 2 teaspoons salt for each 100 g. Start tasting 2 minutes before the time on the packet. Keep a cup of the water for the sauce.
+cook dal lentils soak pressure cooker whistles long toor moong masoor | Red lentils (masoor) and split moong need no soaking and 15 to 20 minutes in a pot, or 2 to 3 whistles. Toor dal takes 3 to 4 whistles. Soak whole urad, rajma and chickpeas for 8 hours first.
+soak cook chickpeas chole rajma kidney beans long | Soak chickpeas or kidney beans for 8 hours, throw away that water, then pressure cook with fresh water for 15 to 20 minutes, until soft right through.
+! raw undercooked kidney beans rajma eat poisonous toxic danger safe | Raw or half-cooked red kidney beans can make you ill. Soak them, throw the water away and boil them hard for at least 10 minutes before you cook them until soft. A slow cooker alone does not get hot enough.
+! know chicken cooked done temperature safe raw pink inside | Chicken is done at 74°C (165°F) in the thickest part. Without a thermometer, cut there: the juices must run clear and no meat may be pink. If not, cook it longer. Never eat it half cooked.
+! know fish cooked done temperature | Fish is done at 63°C (145°F), when it is no longer see-through and comes apart easily with a fork. Most fillets need 3 to 5 minutes on each side.
+! know mutton lamb beef steak mince kofta burger cooked done temperature | Whole pieces of beef or lamb are safe at 63°C (145°F) and 3 minutes of rest. Minced meat must reach 71°C (160°F), so no pink in burgers or kofta. Mutton curry is ready when a fork goes in easily, often after 1 to 1 1/2 hours, or 5 to 6 whistles.
+know cake baked done toothpick ready | A cake is done when a toothpick pushed into the middle comes out clean, the top springs back and the sides leave the tin. Do not open the oven in the first two thirds of the time.
+cake sank sunk sink middle flat rising rise dense hard | Cakes sink when the oven is opened too early, when there is too much baking powder, or when they come out before they are done. They stay flat when the baking powder is old or the batter was mixed for too long.
+test check baking powder soda yeast good fresh old | Test baking powder: a teaspoon in hot water must bubble strongly. Baking soda must bubble in vinegar. Yeast must foam within 10 minutes in warm water with a little sugar.
+! oil hot enough deep fry frying temperature test | Oil for deep-frying should be about 175 to 180°C (350°F). Drop in a small piece of dough or bread: it should rise at once with steady bubbles. If the oil smokes, it is too hot, so turn off the heat.
+! oil fire pan flames smoke caught | Oil on fire: turn off the heat if you can do so safely, put a metal lid on the pan and leave it. Never use water. If it does not go out at once, get everyone out and call the fire service.
+! burn burned skin hand finger hot oil splash | For a burn on the skin, hold it under cool running water for 20 minutes. Do not use ice, butter or toothpaste. See a doctor if it is larger than the palm of the hand, blistered, deep, or on the face or hands.
+! cut finger knife bleeding blood | For a cut, press a clean cloth on it firmly for 10 minutes, then wash and cover it. Get medical help if it keeps bleeding, is deep or gapes. Throw away food that got blood on it.
+! store keep leftovers cooked food curry fridge long days | Put cooked food in the fridge within 2 hours, in a shallow box. Eat it within 3 to 4 days. Freeze it for longer.
+! store keep cooked leftover rice fridge long reheat safe | Cool cooked rice and put it in the fridge within 1 hour, and eat it within a day. Reheat it only once, until it is steaming hot. Rice left out for hours can make you ill even after heating.
+! reheat heat food microwave leftovers again | Reheat leftovers until they steam all the way through (74°C or 165°F). Stir halfway in a microwave, and reheat only the part you will eat.
+! store keep raw chicken meat mince fridge freezer long | Raw chicken or minced meat keeps 1 to 2 days in the fridge, on the lowest shelf in a closed box. Larger pieces of red meat keep 3 to 5 days. Freeze what you will not use.
+! defrost thaw frozen meat chicken fish | Thaw meat in the fridge overnight, or in a closed bag in cold water that you change every 30 minutes. Not on the counter. If you thaw it in a microwave, cook it at once.
+! wash rinse raw chicken | Do not wash raw chicken: the splashing water spreads germs. Cooking kills them. Wash your hands, the knife and the board with soap after you touch raw meat.
+! eat raw runny egg safe mayonnaise | Raw or runny eggs can carry salmonella. Pregnant people, small children, older people and anyone ill should eat eggs cooked until firm, unless the eggs are pasteurised.
+store keep vegetables fruit potatoes onions tomatoes fridge | Keep potatoes and onions in a dark, dry, airy place, apart from each other. Keep leafy greens in the fridge in a dry cloth or paper. Tomatoes and bananas taste better outside the fridge.
+store keep coriander mint herbs fresh longer | Stand coriander or mint in a glass with a little water in the fridge with a bag over it, or roll it in paper towel in a box. It keeps 1 to 2 weeks.
+store keep spices masala long fresh | Keep spices closed, dry and away from the stove. Whole spices stay good for about 2 to 3 years, ground ones for about a year. If they have no smell, they have no taste.
+freeze freezer curry dal soup bread long | Curries, dal, soups and bread freeze well for 2 to 3 months. Dishes with much cream, cooked potato or boiled egg change their texture. Cool the food first and write the date on the box.
+! milk egg food bad spoiled expired off smell check fresh still old | Milk that smells sour or has lumps is off. A fresh egg lies flat at the bottom of a bowl of water. An egg that floats in water is old; crack it into a cup and throw it away if it smells. Cooked food that smells odd, is slimy or has mould goes in the bin, and tasting it is no test.
+convert cup cups gram grams flour sugar rice butter measure weigh | 1 cup is 240 ml. 1 cup of flour weighs about 125 g, sugar 200 g, uncooked rice 185 to 200 g, butter 227 g, grated cheese about 100 g.
+convert tablespoon teaspoon cup ml measure | 1 tablespoon is 3 teaspoons or 15 ml. 1 teaspoon is 5 ml. 16 tablespoons are 1 cup, 4 tablespoons are 1/4 cup.
+convert ounce pound gram grams kg kilo measure | 1 ounce is about 28 g. 1 pound is 16 ounces or about 450 g. 1 kg is about 2.2 pounds.
+convert fahrenheit celsius oven temperature degrees fan | Oven: 150°C is 300°F, 180°C is 350°F, 200°C is 400°F, 220°C is 425°F. In a fan oven set it 20°C lower.
+! replace oven bake cake stove | Cake without an oven: heat a large heavy pot with a layer of salt and a small stand for 10 minutes on medium heat, put the tin on the stand, cover, and cook on low heat for 35 to 50 minutes. In a pressure cooker take out the ring and the whistle first, and use no water.
+replace oven pizza pan tawa | Pizza without an oven: cook the base in a covered pan on low heat until the bottom is golden, turn it, add the topping, cover, and cook for 5 to 8 minutes until the cheese melts.
+replace microwave heat | Without a microwave: heat food in a covered pan on low heat with a spoonful of water, and stir now and then.
+replace blender grinder mixer | Without a blender: grate or chop very small and mash with a fork or the back of a spoon, use a mortar, or push cooked food through a sieve.
+! replace pressure cooker pot | Without a pressure cooker use a heavy pot with a tight lid and more water. It takes about 3 times as long: soaked chickpeas 1 to 1 1/2 hours, toor dal 35 to 45 minutes, mutton 1 1/2 to 2 hours.
+replace air fryer | Instead of an air fryer: use an oven 20°C hotter, for about 20 percent longer, and turn the food halfway.
+! open pressure cooker lid steam safe full | Open a pressure cooker only when all pressure is gone and the lid turns easily. Never fill it more than two thirds, or half for dal, beans and rice.
+mean meaning tadka tempering temper | Tempering (tadka): heat oil or ghee, add whole spices such as cumin or mustard seeds until they crackle, then pour it over the dish. Have everything ready, because it takes only seconds.
+mean meaning simmer boil difference | Boil: big bubbles all the time. Simmer: low heat with a few small bubbles. Simmering keeps meat and dal soft and sauces from burning.
+mean meaning saute sauté | Sauté: cook small pieces in a little oil on medium heat, stirring often, for a few minutes.
+mean meaning marinate marinade long chicken fish mutton | Marinate: leave food in spices with yogurt, lemon or oil. Fish needs 15 to 30 minutes, chicken 1 hour up to a night, mutton 4 hours up to a night, always in the fridge.
+mean meaning knead dough long | Knead: press, fold and turn dough for 5 to 10 minutes until it is smooth. Cover roti dough and let it rest for 20 to 30 minutes, then the rotis roll easily and stay soft.
+mean meaning fold whisk cream beat | Whisk: beat air in quickly. Cream: beat butter and sugar until light. Fold: turn the mixture over gently with a large spoon so that the air stays in.
+mean meaning blanch parboil | Blanch: boil for 1 to 2 minutes, then cool in cold water. It keeps vegetables green and lets tomato or almond skins slip off. Parboil: boil until half cooked.
+roti chapati hard soft puff | For soft rotis use warm water, a soft dough and 20 to 30 minutes of rest. Cook on a hot pan, quickly on both sides, then keep them in a cloth. A pan that is not hot enough makes them hard.
+dosa idli batter ferment sticking stick crisp rising | Idli and dosa batter ferments in 8 to 12 hours in a warm place, longer when it is cold. Leave it in the switched-off oven with the light on. If dosa sticks, rub the hot pan with a cut onion and a little oil.
+paneer rubbery hard soft | For soft paneer soak the cubes in warm salted water for 10 to 15 minutes, and cook them in the gravy for only 2 to 3 minutes at the end.
+curdled curdle split yogurt milk cream gravy | To stop yogurt splitting: whisk it with 1 teaspoon flour or gram flour, take the pan off the heat, add it slowly while stirring, and do not boil it hard afterwards. A split sauce is safe to eat, and a blender makes it smoother.
+crispy crisp pakora fries soggy | For crisp frying: dry the food well, use ice-cold water in the batter and 1 to 2 tablespoons rice flour or cornflour, keep the oil at about 180°C, and fry few pieces at a time.
+chicken dry tough juicy soft tender | For juicy chicken: marinate it in yogurt, or in water with 1 tablespoon salt per 2 cups for 30 minutes. Do not cook it far past 74°C (165°F), and let it rest for 5 minutes before you cut it.
+cut chop onion cry crying tears | Fewer tears: put the onion in the fridge for 30 minutes, use a sharp knife, and cut the root end last.
+cut chop vegetables faster knife | Put a damp cloth under the board so that it does not slip, curl your fingertips in, and use a sharp knife. It slips less than a blunt one.
+peel garlic ginger easily | Press garlic cloves with the flat of the knife and the skin comes off. Scrape ginger with the edge of a spoon.
+ripen ripe avocado mango banana faster | Fruit ripens faster in a paper bag with a banana, at room temperature. Once ripe, put it in the fridge.
+! allergy allergic peanut nut gluten reaction | With an allergy, read every label yourself and do not rely on a recipe site or a chatbot. Trouble breathing, or swelling of the lips or throat, is an emergency: use the prescribed adrenaline pen and call an ambulance.
+! diabetes diabetic sugar eat | For diabetes, food with much fibre and protein and little sugar or white flour usually raises blood sugar less: dal, beans, vegetables, whole grains in small portions. A doctor or dietitian can give a plan that fits you.
+! baby toddler infant food honey salt | Babies under 1 year must not have honey, and need no added salt or sugar. Cut round food such as grapes into long quarters, and give no whole nuts before the age of 5.
+! pregnant pregnancy avoid eat | In pregnancy avoid raw or half-cooked meat, fish and eggs, milk and soft cheese that are not pasteurised, and too much liver. Ask your doctor about anything you are unsure of.
+protein vegetarian high foods | Good vegetarian protein: dal, chickpeas, rajma, soya chunks, tofu, paneer, yogurt, eggs if you eat them, peanuts and seeds. Grains with dal make it more complete.
+lose weight healthy healthier calorie light | Lighter cooking: more vegetables and dal, less oil, steam, bake or grill instead of deep-frying, and smaller portions of rice and sweets.
+serve goes side dish biryani khichdi roti | Wet curries go with rice or roti, dry sabzi with dal and roti, biryani with raita, and khichdi with yogurt, papad and pickle.

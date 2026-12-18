@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Cook{% endblock %}
+{% block scripts %}<script src="/static/cook.js" defer></script>{% endblock %}
+{% block main %}
+<section class="board">
+  <h1>What are we cooking?</h1>
+  <div id="methods">
+    <section>
+      <h2>Cook from ingredients</h2>
+      <form id="add-pantry">
+        <input id="pantry-input" maxlength="2000" required autocomplete="off" aria-label="Ingredients you have" placeholder="chicken, rice, onion">
+        <button class="plain">Add</button>
+      </form>
+      <ul id="pantry" class="chips" aria-label="Your pantry"></ul>
+      <button class="main-button" id="recommend">Suggest dishes</button>
+    </section>
+    <section>
+      <h2>Cook from dish name</h2>
+      <form id="ask" role="search">
+        <input id="query" type="search" maxlength="200" required aria-label="Dish name" placeholder="cake without eggs">
+        <button class="main-button">Show me how</button>
+      </form>
+    </section>
+  </div>
+  <div id="filters" role="group" aria-label="Filters">
+    <label>Diet
+      <select id="diet">
+        <option value="">Any diet</option><option value="veg">Vegetarian (no egg)</option><option value="egg">Vegetarian with egg</option>
+        <option value="vegan">Vegan</option><option value="nonveg">Non-vegetarian</option>
+      </select></label>
+    <label>Cooking time
+      <select id="minutes">
+        <option value="">Any time</option><option value="15">Up to 15 minutes</option><option value="30">Up to 30 minutes</option>
+        <option value="45">Up to 45 minutes</option><option value="60">Up to 1 hour</option><option value="120">Up to 2 hours</option>
+      </select></label>
+  </div>
+</section>
+
+<div class="stone" id="kitchen" hidden>
+  <h2 id="found" tabindex="-1"></h2>
+  <nav aria-label="Matching dishes"><ul id="dishes" class="cards"></ul></nav>
+  <article id="recipe" hidden>
+    <div id="about">
+      <h2 id="title" tabindex="-1"></h2>
+      <p id="facts"></p>
+      <label id="serves">Serves <input id="servings" type="number" min="1" max="100" inputmode="numeric"></label>
+      <p id="tools"></p>
+    </div>
+    <figure id="photo"></figure>
+    <div id="ready">
+      <h3>Get these ready</h3>
+      <ul id="ingredients"></ul>
+      <button class="plain small" id="buy-missing"></button>
+    </div>
+    <div id="cook">
+      <section id="prepare" aria-labelledby="prepare-title">
+        <h3 id="prepare-title">Before you start</h3>
+        <p>Read all the steps once and wash your hands. Put these on the table:</p>
+        <ul id="take-out"></ul>
+        <div id="jobs"><p>Get this done first, so that nothing burns while you cut:</p><ul></ul></div>
+      </section>
+      <h3>Cook it</h3>
+      <p class="soft">Do one step at a time. Press "Next step" when it is done.</p>
+      <ol id="steps"></ol>
+      <div class="controls">
+        <button class="plain" id="back">Back</button>
+        <button class="main-button" id="next"></button>
+        <span id="progress" aria-live="polite"></span>
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}

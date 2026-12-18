@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} | CookMate</title>
+<meta name="description" content="Name your ingredients or a dish. CookMate finds it among 1.7 million recipes and takes you through every step.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..800&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<header>
+  <a id="brand" href="/">CookMate</a>
+  <nav aria-label="Pages">
+    {% for path, name in [("/", "Home"), ("/cook", "Cook"), ("/pantry", "My pantry"), ("/planner", "Meal planner")] %}
+    <a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ name }}</a>
+    {% endfor %}
+    <button class="link" data-panel="shopping">Shopping list <span id="shopping-count"></span></button>
+    <button class="link" data-panel="equipment">Equipment</button>
+    <button class="link" data-panel="chat">Ask CookMate</button>
+  </nav>
+</header>
+<p id="message" role="status"></p>
+<main>{% block main %}{% endblock %}</main>
+<footer>Recipes come from public datasets and are not checked by a person, and the chatbot can be wrong. Diets and some cooking times are worked out
+  from the recipe text. If you have an allergy, read every ingredient yourself. Photos show the kind of dish, not the exact recipe, and come from Wikimedia Commons.</footer>
+
+<ul id="timers" aria-label="Running timers"></ul>
+
+<aside id="panel" aria-labelledby="panel-title" hidden>
+  <div class="heading"><h2 id="panel-title" tabindex="-1"></h2><button class="plain small" id="close-panel">Close</button></div>
+  <section id="panel-shopping">
+    <a class="plain small" href="/pantry">View pantry</a>
+    <ul id="shopping"></ul>
+    <form id="add-shopping">
+      <input id="shopping-input" maxlength="60" required autocomplete="off" aria-label="Add to the shopping list" placeholder="Add something else">
+      <button class="plain">Add</button>
+    </form>
+  </section>
+  <section id="panel-equipment">
+    <p>Untick what you do not have. The next time you search, dishes that need it move down the list.</p>
+    <div id="equipment"></div>
+  </section>
+  <section id="panel-chat">
+    <p class="soft">Answers come from this computer. Nothing is sent to the internet, unless you have put a Gemini key in <code>.env</code>.</p>
+    <div id="chat" role="log"></div>
+    <form id="send">
+      <input id="chat-input" maxlength="1000" required autocomplete="off" aria-label="Your question" placeholder="What can I use instead of cream?">
+      <button class="main-button">Send</button>
+    </form>
+  </section>
+</aside>
+</body>
+</html>

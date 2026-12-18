@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Weekly meal planner{% endblock %}
+{% block scripts %}<script src="/static/planner.js" defer></script>{% endblock %}
+{% block main %}
+<section class="board">
+  <h1>Weekly meal planner</h1>
+  <form id="plan-form">
+    <label>Diet
+      <select id="plan-diet">{% for value, name in diets.items() %}<option value="{{ value }}">{{ name }}</option>{% endfor %}</select></label>
+    <fieldset>
+      <legend>Servings per meal</legend>
+      {% for meal in ["breakfast", "lunch", "dinner"] %}
+      <label>{{ meal|capitalize }} <input type="number" data-meal="{{ meal }}" value="2" min="1" max="20" required inputmode="numeric"></label>
+      {% endfor %}
+    </fieldset>
+    <button class="main-button">Plan my week</button>
+  </form>
+</section>
+<div class="stone" id="week-area" hidden>
+  <p id="plan-about" tabindex="-1"></p>
+  <ol id="week"></ol>
+</div>
+{% endblock %}

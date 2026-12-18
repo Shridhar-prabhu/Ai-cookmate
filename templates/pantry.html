@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My pantry{% endblock %}
+{% block main %}
+<section class="board pot">
+  <h1>My pantry</h1>
+  <p id="pantry-count"></p>
+  <form id="add-pantry">
+    <input id="pantry-input" maxlength="2000" required autocomplete="off" aria-label="Ingredients you have" placeholder="chicken, rice, onion">
+    <button class="plain">Add</button>
+  </form>
+  <button class="main-button" id="recommend">Cook from ingredients</button>
+</section>
+<div class="stone"><ul id="pantry" class="shelf" aria-label="Your pantry"></ul></div>
+{% endblock %}

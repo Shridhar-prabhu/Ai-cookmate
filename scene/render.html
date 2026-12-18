@@ -1,0 +1,292 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Scene renderer</title>
+<body style="margin:0;background:#777"><canvas id="c" style="max-width:100vw;max-height:100vh"></canvas>
+<script id="trace" type="x-shader">#version 300 es
+precision highp float; precision highp int;
+uniform sampler2D before; uniform vec2 size; uniform int pass, layer;
+uniform vec3 eye, target, up; uniform vec2 shift; uniform float zoom;
+uniform vec3 lidAt; uniform float lidTurn;
+out vec4 color;
+const float PI = 3.14159265;
+const vec3 SUN = normalize(vec3(-.80, .78, .50));   // the only light: upper left, a little in front
+
+uint seed;
+float rnd() { seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28u) + 4u)) ^ seed) * 277803737u; return float((w >> 22u) ^ w) / 4294967295.0; }
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a*noise(p); p = p*2.03 + 17.1; a *= .5; } return s; }
+
+float segment(vec2 p, vec2 a, vec2 b) { vec2 q = p-a, d = b-a; return length(q - d*clamp(dot(q,d)/dot(d,d), 0., 1.)); }
+float bezier(vec2 pos, vec2 A, vec2 B, vec2 C) {
+  vec2 a = B-A, b = A-2.*B+C, c = a*2., d = A-pos;
+  float kk = 1./dot(b,b), kx = kk*dot(a,b), ky = kk*(2.*dot(a,a)+dot(d,b))/3., kz = kk*dot(d,a);
+  float p = ky-kx*kx, p3 = p*p*p, q = kx*(2.*kx*kx-3.*ky)+kz, h = q*q+4.*p3, res;
+  if (h >= 0.) { h = sqrt(h); vec2 x = (vec2(h,-h)-q)/2.; vec2 uv = sign(x)*pow(abs(x), vec2(1./3.));
+    float t = clamp(uv.x+uv.y-kx, 0., 1.); vec2 e = d+(c+b*t)*t; res = dot(e,e); }
+  else { float z = sqrt(-p), v = acos(clamp(q/(p*z*2.), -1., 1.))/3., m = cos(v), n = sin(v)*1.732050808;
+    vec2 t = clamp(vec2(m+m,-n-m)*z-kx, 0., 1.); vec2 e = d+(c+b*t.x)*t.x, f = d+(c+b*t.y)*t.y; res = min(dot(e,e), dot(f,f)); }
+  return sqrt(res);
+}
+float box(vec3 p, vec3 b, float r) { vec3 q = abs(p)-b+r; return length(max(q,0.)) + min(max(q.x,max(q.y,q.z)),0.) - r; }
+void nearer(inout vec2 best, float d, float id) { if (d < best.x) best = vec2(d, id); }
+
+vec3 intoLid(vec3 p) { p -= vec3(0, 1.24, 0) + lidAt; float c = cos(lidTurn), s = sin(lidTurn); p.xy = mat2(c,-s,s,c)*p.xy; return p; }
+
+float chilli(vec3 p, vec3 at, float turn, float len, float bend) {
+  p -= at; float c = cos(turn), s = sin(turn); p.xz = mat2(c,-s,s,c)*p.xz;
+  float t = clamp(p.x/len, -.5, .5); p.z -= bend*(t*t*4.-.4);
+  float r = .062*(1.-smoothstep(-.1, .56, t)*.86)*(.75+.25*smoothstep(-.5,-.35,t));
+  return (length(p-vec3(t*len,0,0))-r)*.75;
+}
+float stalk(vec3 p, vec3 at, float turn, float len, float bend) {
+  p -= at; float c = cos(turn), s = sin(turn); p.xz = mat2(c,-s,s,c)*p.xz;
+  vec3 a = vec3(-.48*len,0,bend*.5), b = vec3(-.68*len,.05,bend*.9); vec3 q = p-a, d = b-a;
+  return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-.017;
+}
+float tomato(vec3 p, vec3 at, float r) {
+  p = (p-at)/r; float a = atan(p.z,p.x), h = length(p.xz);
+  p.y /= .84; float lobes = .035*cos(a*5.)*smoothstep(0.,.8,h); float dip = .2*exp(-h*h*9.)*step(0.,p.y);
+  return (length(p)-1.-lobes+dip)*r*.7;
+}
+float calyx(vec3 p, vec3 at, float r) {
+  p = (p-at)/r; float a = atan(p.z,p.x), h = length(p.xz);
+  float w = .13*(1.-smoothstep(.0,.62,h)); float star = abs(sin(a*2.5))*h-w;
+  float y = p.y-(.69+.13*smoothstep(0.,.35,h)-.28*h*h);
+  return min(max(max(star*.7,h-.62),abs(y)-.022), max(h-.05,abs(p.y-.82)-.17))*r*.6;
+}
+float onion(vec3 p, vec3 at, float r) {
+  p = (p-at)/r; float h = length(p.xz), body = length(vec3(p.x,p.y*1.1,p.z))-1.;
+  float neck = max(h-.11-.12*smoothstep(1.35,.8,p.y), abs(p.y-1.05)-.38);
+  float k = clamp(.5+.5*(neck-body)/.22,0.,1.);
+  return (mix(neck,body,k)-.22*k*(1.-k))*r*.8;
+}
+
+vec2 map(vec3 p) {
+  vec2 best = vec2(1e5, 0.);
+  if (layer == 1) return vec2(p.z+4.2, 9.);                               // far: the wall alone
+  if (layer >= 2) {                                                       // close: what lies in front of the camera
+    float m = layer == 2 ? 1. : -1.;
+    if (layer == 2) {
+      vec3 a = vec3(-.45,.5,0); nearer(best, tomato(p,a,.6), 5.); nearer(best, calyx(p,a,.6), 6.);
+      vec3 b = vec3(.72,.40,-.35); nearer(best, tomato(p,b,.47), 5.); nearer(best, calyx(p,b,.47), 6.);
+      nearer(best, chilli(p,vec3(.75,.10,.5),.35,1.5,.14), 4.); nearer(best, stalk(p,vec3(.75,.10,.5),.35,1.5,.14), 6.);
+    } else {
+      nearer(best, onion(p,vec3(.35,.56,0),.62), 7.); nearer(best, onion(p,vec3(-.78,.40,.1),.44), 7.);
+      nearer(best, chilli(p,vec3(-.5,.10,.72),-.5,1.6,-.16), 4.); nearer(best, stalk(p,vec3(-.5,.10,.72),-.5,1.6,-.16), 6.);
+      nearer(best, chilli(p,vec3(-.75,.12,.95),-.15,1.5,.16), 4.); nearer(best, stalk(p,vec3(-.75,.12,.95),-.15,1.5,.16), 6.);
+    }
+    return best;
+  }
+  nearer(best, p.z+4.2, 9.);
+  nearer(best, box(p-vec3(0,-.13,-1.1), vec3(12,.13,3.1), .035), 1.);     // the stone
+  nearer(best, box(p-vec3(0,-3.26,-1.3), vec3(12,3.,3.1), .01), 8.);       // the cupboard under it
+
+  float around = length(vec3(p.x,(p.y-.6)*1.2,p.z))-1.6;
+  if (around > .25) nearer(best, around, 2.);
+  else {
+    vec2 q = vec2(length(p.xz), p.y);
+    float d = segment(q, vec2(0,.05), vec2(.6,.05));
+    d = min(d, bezier(q, vec2(.6,.05), vec2(1.02,.05), vec2(1.04,.55)));
+    d = min(d, bezier(q, vec2(1.04,.55), vec2(1.048,.93), vec2(.985,1.08)));
+    d = min(d, bezier(q, vec2(.985,1.08), vec2(.945,1.175), vec2(1.10,1.20)));
+    nearer(best, d-.024, 2.);
+    vec3 h = vec3(abs(p.x)-1.10, p.y-.90, p.z);                           // two loop handles
+    nearer(best, max(length(vec2(length(h.xz*vec2(1.,.8))-.19, h.y))-.034, 1.03-q.x), 3.);
+    nearer(best, max(max(p.y-.60, .50-p.y), q.x-1.02), 10.);              // the broth
+  }
+  vec3 l = intoLid(p); float near = length(l*vec3(1,1.6,1))-1.25;
+  if (near > .25) nearer(best, near, 3.);
+  else {
+    vec2 q = vec2(length(l.xz), l.y);
+    float d = bezier(q, vec2(0,.27), vec2(.66,.27), vec2(.93,.045));
+    d = min(d, bezier(q, vec2(.93,.045), vec2(.965,.015), vec2(1.09,.015)))-.018;
+    d = min(d, bezier(q, vec2(.10,.27), vec2(.035,.33), vec2(.06,.40))-.022);
+    d = min(d, (length((q-vec2(0,.455))*vec2(1.,1.75))-.155)*.6);
+    nearer(best, d, 3.);
+  }
+  // what came back from the market, beside the pot
+  if (length(p-vec3(1.75,.1,.75)) < 1.6) {
+    vec3 a = vec3(1.62,.235,.62); nearer(best, tomato(p,a,.285), 5.); nearer(best, calyx(p,a,.285), 6.);
+    nearer(best, onion(p,vec3(2.18,.25,.28),.275), 7.);
+    vec3 c = vec3(1.55,.065,1.28); nearer(best, chilli(p,c,.25,.95,.1), 4.); nearer(best, stalk(p,c,.25,.95,.1), 6.);
+    c = vec3(1.85,.065,1.48); nearer(best, chilli(p,c,-.2,.9,-.1), 4.); nearer(best, stalk(p,c,-.2,.9,-.1), 6.);
+  } else nearer(best, length(p-vec3(1.75,.1,.75))-1.4, 5.);
+  return best;
+}
+float march(vec3 o, vec3 d, float far, out float id) {
+  float t = .002; id = 0.;
+  for (int i = 0; i < 180; i++) {
+    vec2 m = map(o+d*t);
+    if (m.x < .0004*(1.+t*.5)) { id = m.y; return t; }
+    t += m.x*.92; if (t > far) break;
+  }
+  return -1.;
+}
+vec3 normal(vec3 p) { vec3 n = vec3(0); for (int i = 0; i < 4; i++) { vec3 e = .5773*(2.*vec3((((i+3)>>1)&1),((i>>1)&1),(i&1))-1.); n += e*map(p+.0007*e).x; } return normalize(n); }
+
+// The sun comes through a barred window, so it lands in panes.
+float window(vec3 p) {
+  if (layer >= 2) return 1.;
+  if (layer == 1) {
+    vec2 w = p.xy - vec2(3.1, 2.6); w.x += w.y*.62;
+    vec2 b = abs(fract(w/vec2(1.15,1.5)+.5)-.5)*vec2(1.15,1.5);
+    vec2 j = vec2(rnd()-.5, rnd()-.5)*.07;
+    return step(abs(w.x+j.x), 1.72)*step(abs(w.y+j.y), 2.25)*step(.06, min(b.x+j.x,b.y+j.y));
+  }
+  vec3 q = p + SUN*((6.-p.y)/SUN.y); vec2 w = q.xz - vec2(-5.9, 3.2);
+  float frame = step(abs(w.x), 2.75)*step(abs(w.y), 3.3);
+  vec2 bars = abs(fract(w/vec2(1.1,1.65)+.5)-.5)*vec2(1.1,1.65);
+  return frame*step(.075, min(bars.x,bars.y));
+}
+vec3 room(vec3 d, bool dull) {   // what polished metal sees: one bright window on the left, a dim room elsewhere
+  vec3 c = mix(vec3(.05,.07,.11), vec3(.34,.44,.58), smoothstep(-.3,1.,d.y))*.75;
+  vec3 s = normalize(cross(SUN, vec3(0,1,0))), v = cross(s, SUN);
+  vec2 w = vec2(dot(d,s), dot(d,v))/max(dot(d,SUN), .001);
+  if (dot(d,SUN) > 0. && !dull) { float pane = (1.-smoothstep(.5,.6,abs(w.x)))*(1.-smoothstep(.62,.72,abs(w.y)));
+    pane *= smoothstep(.02,.05,abs(w.x))*smoothstep(.02,.05,abs(w.y)); c += pane*vec3(8.2,8.,7.4); }
+  c += vec3(.20,.27,.38)*smoothstep(.75,.95,d.x)*smoothstep(-.1,.2,d.y);
+  return c;
+}
+vec3 cosine(vec3 n) { float a = 2.*PI*rnd(), z = 2.*rnd()-1.; float r = sqrt(max(0.,1.-z*z)); return normalize(n+vec3(r*cos(a),r*sin(a),z)*.999); }
+vec3 blur(vec3 d, float r) { float a = 2.*PI*rnd(), z = 2.*rnd()-1., k = sqrt(max(0.,1.-z*z)); return normalize(d+r*pow(rnd(),.5)*vec3(k*cos(a),k*sin(a),z)); }
+
+void main() {
+  seed = uint(gl_FragCoord.x)*1973u + uint(gl_FragCoord.y)*9277u + uint(pass)*26699u; rnd(); rnd();
+  vec2 uv = ((gl_FragCoord.xy + vec2(rnd(),rnd()))*2.-size)/size.y - shift;
+  vec3 f = normalize(target-eye), r = normalize(cross(f,up)), u = cross(r,f);
+  vec3 o = eye, d = normalize(f*zoom + r*uv.x + u*uv.y), sum = vec3(0), w = vec3(1); float alpha = 1.; bool dull = false;
+  for (int bounce = 0; bounce < 5; bounce++) {
+    float id, t = march(o, d, 40., id);
+    if (bounce == 0 && layer != 1 && (t < 0. || id == 9.)) { alpha = 0.; break; }
+    if (bounce > 0 && id == 9. && (o+d*t).y > 4.6) t = -1.;                // the wall ends at the ceiling
+    if (t < 0.) { sum += w*min(room(d, dull), bounce > 1 ? vec3(2) : vec3(9)); break; }
+    vec3 p = o+d*t, n = normal(p), base = vec3(.5); float coat = 0., rough = .2; bool metal = false;
+    if (id == 1.) {                                    // black kadappa stone with pale veins
+      vec2 q = p.y > -.02 ? p.xz : p.xy*1.3;
+      float v = abs(fbm(q*.75+fbm(q*1.6)*1.1)-.5), fine = abs(fbm(q*2.1+9.)-.5);
+      base = mix(vec3(.006,.010,.016), vec3(.014,.022,.032), fbm(q*3.));
+      base += vec3(.11,.145,.18)*(1.-smoothstep(0.,.011,v))*smoothstep(.35,.65,fbm(q*.9+4.)) + vec3(.02,.028,.036)*(1.-smoothstep(0.,.012,fine));
+      coat = .05; rough = .035+.06*fbm(q*5.);
+    } else if (id == 2. || id == 3.) {
+      metal = true; base = vec3(.80,.83,.86); rough = .07;
+      if (id == 2.) {
+        bool inside = dot(n.xz, p.xz) < 0. && length(p.xz) < 1.05;
+        float rows = p.y/.105, turn = atan(p.z,p.x)/(2.*PI)*62., on = smoothstep(.10,.26,p.y)*(1.-smoothstep(.92,1.03,p.y));
+        vec2 dent = vec2(0); float closest = 9.;
+        for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) {
+          float row = floor(rows)+float(k); vec2 c = vec2(floor(turn)+float(j)+.5*mod(row,2.), row)+.5;
+          float name = mod(floor(c.x)+62.,62.); c += .34*(vec2(hash(vec2(name,row)),hash(vec2(row,name+9.)))-.5);
+          vec2 e = vec2(turn,rows)-c; if (dot(e,e) < closest) { closest = dot(e,e); dent = e; }
+        }
+        if (!inside) n = normalize(n - on*.21*(normalize(vec3(-p.z,0,p.x))*dent.x + vec3(0,1,0)*dent.y)*(1.-.75*smoothstep(.12,.42,closest)));
+        rough = inside ? .22 : .09;
+      } else rough = .06;
+    }
+    else if (id == 4.) { base = mix(vec3(.10,.34,.035), vec3(.05,.22,.03), noise(p.xz*9.)); coat = .05; rough = .10; }
+    else if (id == 5.) { base = mix(vec3(.50,.010,.018), vec3(.62,.018,.020), noise(p.xy*4.)); coat = .05; rough = .07; }
+    else if (id == 6.) { base = vec3(.07,.20,.03); }
+    else if (id == 7.) { vec3 c = layer >= 2 ? (p.x < -.3 ? vec3(-.78,.4,.1) : vec3(.35,.56,0)) : vec3(2.18,.25,.28);
+      float a = atan(p.z-c.z,p.x-c.x), s = noise(vec2(a*14.,p.y*1.2)); base = mix(vec3(.30,.035,.13), vec3(.58,.14,.30), s*s);
+      base = mix(base, vec3(.62,.42,.40), smoothstep(.9,1.25,(p.y-c.y)/(layer >= 2 ? (p.x < -.3 ? .44 : .62) : .275))); coat = .045; rough = .16; }
+    else if (id == 8.) base = vec3(.02,.028,.036);
+    else if (id == 9.) {                               // blue limewash, brushed on unevenly
+      float m = fbm(p.xy*vec2(.9,.6)), b = fbm(p.xy*vec2(7.,2.2)+m*3.), c = fbm(p.xy*22.);
+      base = mix(vec3(.022,.100,.40), vec3(.050,.175,.56), m*.7+b*.5-.1)*(.88+.22*c);
+      n = normalize(n + .10*vec3(fbm(p.xy*9.)-.5, fbm(p.xy*9.+31.)-.5, 0));
+    }
+    else if (id == 10.) { base = vec3(.022,.066,.018); coat = .03; rough = .03;
+      vec2 q = p.xz; n = normalize(vec3(.07*(noise(q*5.)-.5)+.03*(noise(q*13.)-.5), 1., .07*(noise(q*5.+40.)-.5)+.03*(noise(q*13.+9.)-.5)));
+      float flecks = smoothstep(.70,.95,noise(q*62.)*(.7+.6*noise(q*5.))); base = mix(base, vec3(.07,.17,.03), flecks); }
+
+    if (metal) { w *= base + (1.-base)*pow(1.-max(0.,dot(-d,n)),5.); d = blur(reflect(d,n), rough); if (dot(d,n) < 0.) d = reflect(d,n); o = p+n*.003; continue; }
+    float fres = coat > 0. ? coat + (1.-coat)*pow(1.-max(0.,dot(-d,n)),5.)*.8 : 0.;
+    if (rnd() < fres) { dull = id == 1. || id == 10.; d = blur(reflect(d,n), rough); o = p+n*.003; continue; }
+    w *= base;
+    vec3 l = blur(SUN, .035); float c = dot(n,l);
+    if (c > 0.) { float g = window(p), no; if (g > 0. && march(p+n*.004, l, 14., no) < 0.) sum += w*c*g*vec3(5.2,4.9,4.4); }
+    d = cosine(n); o = p+n*.003;
+    if (bounce > 1) { float k = max(w.x,max(w.y,w.z)); if (rnd() > k) break; w /= k; }
+  }
+  vec4 now = vec4(min(sum, vec3(12)), 1.)*alpha;
+  color = pass == 0 ? now : texelFetch(before, ivec2(gl_FragCoord.xy), 0) + now;
+}</script>
+<script id="show" type="x-shader">#version 300 es
+precision highp float; uniform sampler2D before; uniform float passes; out vec4 color;
+void main() { vec4 s = texelFetch(before, ivec2(gl_FragCoord.xy), 0); vec3 c = s.a > 0. ? s.rgb/s.a : vec3(0); c *= .78;
+  c = clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14), 0., 1.);
+  color = vec4(mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(.0031308,c)), s.a/passes); }</script>
+<script>
+"use strict";
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2", {alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: "high-performance"});
+gl.getExtension("EXT_color_buffer_float");
+const program = name => {
+  const p = gl.createProgram();
+  for (const [type, text] of [[gl.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}"], [gl.FRAGMENT_SHADER, document.getElementById(name).textContent]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  return p;
+};
+const trace = program("trace"), show = program("show");
+const mix = (a, b, t) => a + (b - a) * t, clamp = x => Math.min(1, Math.max(0, x));
+const ease = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const pause = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+
+// t goes from 0 (closed pot, seen from the front) to 1 (open pot, seen from above).
+function shot(t, tall) {
+  const rise = ease((t - .22) / .78), lift = ease(t / .75);
+  const angle = mix(.13, 1.5607, rise), far = tall ? mix(8.6, 9.4, rise) : mix(7.4, 7.0, rise), y = mix(tall ? .75 : .85, .6, rise);
+  return {
+    eye: [0, y + far * Math.sin(angle), far * Math.cos(angle)], target: [0, y, 0], up: [0, Math.cos(angle), -Math.sin(angle)],
+    shift: tall ? [0, mix(-.46, -.36, rise)] : [mix(.50, .62, rise), mix(-.30, 0, rise)], zoom: tall ? mix(3.0, 3.6, rise) : mix(4.25, 4.9, rise),
+    lidAt: [lift * 2.3, lift * 2.2 + Math.sin(lift * 3.1416) * .35, -lift * .6], lidTurn: -lift * .75,
+  };
+}
+async function render({layer = 0, t = 0, tall = false, width = 1600, height = 900, passes = 64, camera}) {
+  canvas.width = width; canvas.height = height; gl.viewport(0, 0, width, height);
+  const view = {...shot(t, tall), ...camera};
+  const buffers = [0, 1].map(() => {
+    const texture = gl.createTexture(), frame = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, texture); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, width, height);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    return {texture, frame};
+  });
+  const at = (p, n) => gl.getUniformLocation(p, n);
+  gl.useProgram(trace);
+  gl.uniform2f(at(trace, "size"), width, height); gl.uniform1i(at(trace, "layer"), layer);
+  for (const k of ["eye", "target", "up", "lidAt"]) gl.uniform3fv(at(trace, k), view[k]);
+  gl.uniform2fv(at(trace, "shift"), view.shift); gl.uniform1f(at(trace, "zoom"), view.zoom); gl.uniform1f(at(trace, "lidTurn"), view.lidTurn);
+  for (let i = 0; i < passes; i++) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, buffers[i & 1].frame); gl.bindTexture(gl.TEXTURE_2D, buffers[1 - (i & 1)].texture);
+    gl.uniform1i(at(trace, "pass"), i); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish();
+    if (i % 4 === 3) await pause();
+  }
+  gl.useProgram(show); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, buffers[(passes - 1) & 1].texture);
+  gl.uniform1f(at(show, "passes"), passes); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  buffers.forEach(b => { gl.deleteTexture(b.texture); gl.deleteFramebuffer(b.frame); });
+}
+async function save(name, options) {
+  await render(options);
+  const reply = await fetch("/save/" + name, {method: "POST", body: await new Promise(r => canvas.toBlob(r, "image/png"))});
+  if (!reply.ok) throw Error(`${name} was not saved`);
+}
+const FRAMES = 48;
+async function all() {
+  await save("wall", {layer: 1, width: 1920, height: 1200, passes: 400, camera: {eye: [0, 2.2, 7.4], target: [0, 2.2, 0], up: [0, 1, 0], shift: [0, 0], zoom: 3.2}});
+  const close = {width: 1000, height: 800, passes: 400, camera: {eye: [0, 1.3, 6], target: [0, .5, 0], up: [0, 1, 0], shift: [0, 0], zoom: 5.2}};
+  await save("close-left", {...close, layer: 2});
+  await save("close-right", {...close, layer: 3});
+  for (const tall of [false, true]) for (let i = 0; i < FRAMES; i++) {
+    document.title = `${tall ? "tall" : "wide"} ${i + 1}/${FRAMES}`;
+    await save(`${tall ? "tall" : "wide"}-${String(i).padStart(2, "0")}`, {t: i / (FRAMES - 1), tall, width: tall ? 810 : 1600, height: tall ? 1440 : 900, passes: 240});
+  }
+  document.title = "finished";
+}
+</script>
